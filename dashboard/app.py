@@ -7,6 +7,20 @@ import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src")))
 
 from database_connection import engine
+with engine.begin() as connection:
+    connection.execute(text("""
+        CREATE TABLE IF NOT EXISTS new_orders (
+            order_id SERIAL PRIMARY KEY,
+            customer_id VARCHAR(100),
+            shipping_address TEXT,
+            product_id VARCHAR(100),
+            price NUMERIC(10,2),
+            quantity INTEGER,
+            total_amount NUMERIC(10,2),
+            payment_type VARCHAR(50),
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """))
 
 st.set_page_config(
     page_title="Smart Logistics Analytics",
