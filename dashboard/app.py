@@ -259,6 +259,33 @@ ORDER BY month
         use_container_width=True
     )
     st.divider()
+    st.subheader("New Orders Monthly Trend")
+    st.caption("Track sales from newly added orders over the last 12 months.")
+
+    with engine.connect() as connection:
+        new_monthly_data = pd.read_sql(
+            text("""
+                SELECT
+                    DATE_TRUNC('month', created_at) AS month,
+                    SUM(total_amount) AS sales
+                FROM new_orders
+                WHERE created_at >= CURRENT_DATE - INTERVAL '12 months'
+                GROUP BY month
+                ORDER BY month
+            """),
+            connection
+        )
+
+    if not new_monthly_data.empty:
+        st.bar_chart(
+            new_monthly_data,
+            x="month",
+            y="sales",
+            use_container_width=True
+        )
+    else:
+        st.info("No new orders available in the last 12 months.")
+    st.divider()
     st.subheader("Sales by State")
     st.caption("Compare total sales performance across different customer states.")
     st.write("")
